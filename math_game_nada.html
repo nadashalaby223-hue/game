@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لعبة الجمع والطرح</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%}
+body{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#7fd3ff,#c9f0ff 45%,#fff3b0);color:#1f3a5f;overflow-x:hidden}
+body.sub{background:linear-gradient(160deg,#ffb88a,#ffe2c9 45%,#fff3b0)}
+.cloud{position:fixed;font-size:70px;opacity:.7;animation:drift 30s linear infinite;pointer-events:none}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(110vw)}}
+.screen{display:none;min-height:100vh;padding:16px;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;position:relative;z-index:1}
+.screen.on{display:flex}
+h1{font-size:clamp(34px,7vw,64px);color:#d9230f;text-shadow:0 4px 0 #fff}
+h2{font-size:clamp(26px,5vw,44px)}
+.mascot{font-size:clamp(70px,14vw,120px);animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px) rotate(4deg)}}
+.big{border:none;border-radius:32px;font-family:inherit;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.25);padding:18px 34px;font-size:clamp(28px,6vw,48px);transition:transform .1s}
+.big:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.add{background:#2fae5b}.minus{background:#f28a1c}.lv{background:#7a5af8}.home{background:#3b82f6}.next{background:#e8368f}
+.lvbtn{min-width:min(78vw,380px)}
+.lvbtn small{display:block;font-size:.5em;font-weight:600;opacity:.95}
+.top{display:flex;align-items:center;justify-content:space-between;width:min(100%,900px);gap:10px}
+.stars{font-size:clamp(28px,6vw,46px);letter-spacing:4px}
+.round{width:62px;height:62px;border-radius:50%;border:none;font-size:30px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+.panel{background:#fff;border-radius:36px;padding:20px 16px;width:min(100%,900px);box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.eq{direction:ltr;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);flex-wrap:wrap;font-weight:800;font-size:clamp(50px,13vw,110px);color:#1f3a5f;line-height:1.1}
+.eq .op{color:#e8368f}
+.eq .q{color:#d9230f;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.groups{direction:ltr;display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin-top:10px;min-height:20px}
+.grp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:330px;padding:10px;border-radius:24px;background:#eef7ff;border:4px dashed #7fb6ff}
+.grp.b{background:#fff0f7;border-color:#ff8fc2}
+.it{position:relative;font-size:clamp(34px,7vw,56px);width:1.35em;height:1.35em;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.it.hl{transform:scale(1.35)}
+.it .n{position:absolute;bottom:-6px;right:-4px;background:#e8368f;color:#fff;border-radius:50%;width:26px;height:26px;font-size:17px;display:none;align-items:center;justify-content:center}
+.it.hl .n{display:flex}
+.it.gone::after{content:"✖";position:absolute;font-size:1.15em;color:#e5261b;text-shadow:0 0 4px #fff}
+.it.gone .e{opacity:.35;filter:grayscale(1)}
+.choices{display:flex;gap:clamp(10px,3vw,26px);justify-content:center;flex-wrap:wrap;margin-top:6px}
+.ch{width:clamp(96px,26vw,170px);height:clamp(96px,26vw,170px);border-radius:30px;border:none;font-family:inherit;font-weight:800;font-size:clamp(54px,14vw,96px);color:#fff;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.ch:nth-child(1){background:#3b82f6}.ch:nth-child(2){background:#a855f7}.ch:nth-child(3){background:#14b8a6}
+.ch:active{transform:translateY(6px)}
+.ch.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.ch.right{background:#22c55e;animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.2)}}
+.ch.hint{outline:8px solid #ffd400;animation:pulse .8s infinite}
+.ch.off{opacity:.25;pointer-events:none}
+.msg{min-height:1.6em;font-size:clamp(26px,5.5vw,42px);font-weight:800;color:#1f3a5f}
+.tools{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.tool{font-size:clamp(22px,4.5vw,32px);padding:10px 22px;background:#ffd400;color:#1f3a5f}
+.conf{position:fixed;top:-30px;font-size:30px;z-index:9;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.hide{display:none!important}
+</style></head><body>
+<div class="cloud" style="top:6%">☁️</div><div class="cloud" style="top:22%;animation-duration:45s;animation-delay:-15s">☁️</div>
+
+<section id="s-home" class="screen on">
+  <div class="mascot">🦁</div>
+  <h1>لعبة الجمع والطرح</h1>
+  <h2>اختر اللعبة</h2>
+  <div class="row">
+    <button class="big add" onclick="pickOp('add')">➕ جمع</button>
+    <button class="big minus" onclick="pickOp('sub')">➖ طرح</button>
+  </div>
+</section>
+
+<section id="s-level" class="screen">
+  <div class="mascot" id="lvmascot">🐘</div>
+  <h2 id="lvtitle">اختر المستوى</h2>
+  <button class="big lv lvbtn" onclick="start(1)">⭐ المستوى الأول<small>مع الصور والعدّ</small></button>
+  <button class="big lv lvbtn" onclick="start(2)">⭐⭐ المستوى الثاني<small>أرقام مع مساعدة بالصور</small></button>
+  <button class="big lv lvbtn" onclick="start(3)">⭐⭐⭐ المستوى الثالث<small>أرقام فقط</small></button>
+  <button class="big home" onclick="show('s-home')">🏠 الرئيسية</button>
+</section>
+
+<section id="s-game" class="screen">
+  <div class="top">
+    <button class="round" onclick="show('s-home')" aria-label="الرئيسية">🏠</button>
+    <div class="stars" id="stars"></div>
+    <button class="round" id="mute" onclick="toggleMute()" aria-label="الصوت">🔊</button>
+  </div>
+  <div class="panel">
+    <div class="eq" id="eq"></div>
+    <div class="groups" id="groups"></div>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="choices" id="choices"></div>
+  <div class="tools">
+    <button class="big tool" onclick="speakQ()">🔊 اسمع السؤال</button>
+    <button class="big tool" id="count" onclick="countAloud()">👆 عُدّ معي</button>
+    <button class="big next hide" id="nextbtn" onclick="nextQ()">التالي ⬅️</button>
+  </div>
+</section>
+
+<section id="s-end" class="screen">
+  <div class="mascot">🏆</div>
+  <h1>أحسنت يا بطل!</h1>
+  <div class="stars" id="endstars"></div>
+  <div class="row">
+    <button class="big add" onclick="start(LV)">🔄 العب مرة أخرى</button>
+    <button class="big lv" onclick="show('s-level')">⭐ المستويات</button>
+    <button class="big home" onclick="show('s-home')">🏠 الرئيسية</button>
+  </div>
+</section>
+
+<script>
+const AD=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩','١٠'];
+const WD=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة'];
+const ICONS=['🍎','🎈','⭐','🐟','🚗','🍌','🐥','🌸','⚽','🍓'];
+const PRAISE=['برافو!','أحسنت!','ممتاز!','رائع يا بطل!','شاطر جدًا!'];
+const TOTAL=5;
+let OP='add',LV=1,qi=0,score=0,A=0,B=0,ANS=0,ICON='🍎',wrong=0,done=false,muted=false,counting=false;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');document.body.classList.toggle('sub',OP==='sub');window.speechSynthesis&&speechSynthesis.cancel();}
+function pickOp(o){OP=o;$('lvmascot').textContent=o==='add'?'🐘':'🐰';$('lvtitle').textContent=o==='add'?'لعبة الجمع ➕ اختر المستوى':'لعبة الطرح ➖ اختر المستوى';show('s-level');}
+function speak(t){if(muted||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.8;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ar'));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+let ac;function tone(freqs,dur=.15,type='sine'){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();freqs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*dur;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.start(t);o.stop(t+dur);});}catch(e){}}
+function toggleMute(){muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(muted&&window.speechSynthesis)speechSynthesis.cancel();}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function start(l){LV=l;qi=0;score=0;show('s-game');nextQ(true);}
+function stars(){let s='';for(let i=0;i<TOTAL;i++)s+=i<score?'⭐':'☆';$('stars').textContent=s;}
+function nextQ(first){
+  if(qi>=TOTAL){end();return;}
+  let last=A+','+B;
+  do{
+    if(OP==='add'){A=rnd(1,9);B=rnd(1,10-A);}else{A=rnd(2,10);B=rnd(1,A-1);}
+  }while(A+','+B===last);
+  ANS=OP==='add'?A+B:A-B;ICON=ICONS[rnd(0,ICONS.length-1)];wrong=0;done=false;
+  $('nextbtn').classList.add('hide');$('msg').textContent='';stars();
+  const sign=OP==='add'?'+':'−';
+  $('eq').innerHTML=`<span>${AD[A]}</span><span class="op">${sign}</span><span>${AD[B]}</span><span>=</span><span class="q" id="qm">؟</span>`;
+  drawGroups(LV===1);
+  $('count').classList.toggle('hide',false);
+  let opts=new Set([ANS]);while(opts.size<3){let x=ANS+rnd(-2,2);if(x>=0&&x<=10)opts.add(x);}
+  const arr=[...opts].sort(()=>Math.random()-.5);
+  $('choices').innerHTML=arr.map(n=>`<button class="ch" data-n="${n}" onclick="pick(${n},this)">${AD[n]}</button>`).join('');
+  setTimeout(speakQ,350);
+}
+function item(gone){return `<div class="it ${gone?'gone':''}"><span class="e">${ICON}</span><span class="n"></span></div>`;}
+function drawGroups(vis){
+  const g=$('groups');
+  if(!vis){g.innerHTML='';return;}
+  if(OP==='add'){
+    g.innerHTML=`<div class="grp">${Array(A).fill(item()).join('')}</div><div class="grp b">${Array(B).fill(item()).join('')}</div>`;
+  }else{
+    g.innerHTML=`<div class="grp">${Array(A-B).fill(item()).join('')}${Array(B).fill(item(true)).join('')}</div>`;
+  }
+}
+function qText(){return OP==='add'?`${WD[A]} زائد ${WD[B]} يساوي كم؟`:`${WD[A]} ناقص ${WD[B]} يساوي كم؟`;}
+function speakQ(){speak(qText());}
+async function countAloud(){
+  if(counting)return;counting=true;
+  if(!$('groups').children.length)drawGroups(true);
+  const its=[...document.querySelectorAll('#groups .it:not(.gone)')];
+  its.forEach(i=>{i.classList.remove('hl')});
+  let k=0;
+  for(const it of its){k++;it.classList.add('hl');it.querySelector('.n').textContent=AD[k];tone([440+k*40],.12);speak(WD[k]);await new Promise(r=>setTimeout(r,muted?500:900));}
+  setTimeout(()=>{its.forEach(i=>i.classList.remove('hl'));},900);
+  counting=false;
+}
+function pick(n,btn){
+  if(done)return;
+  if(n===ANS){
+    done=true;score++;qi++;btn.classList.add('right');
+    document.querySelectorAll('.ch').forEach(b=>{if(b!==btn)b.classList.add('off');});
+    $('qm').textContent=AD[ANS];$('qm').classList.remove('q');$('qm').style.color='#22c55e';
+    const p=PRAISE[rnd(0,PRAISE.length-1)];$('msg').textContent='🎉 '+p;
+    tone([523,659,784,1047],.14);speak(p+' '+WD[A]+(OP==='add'?' زائد ':' ناقص ')+WD[B]+' يساوي '+WD[ANS]);
+    stars();confetti();
+    const nb=$('nextbtn');nb.textContent=qi>=TOTAL?'النتيجة 🏆':'التالي ⬅️';nb.classList.remove('hide');
+  }else{
+    wrong++;btn.classList.add('shake');btn.classList.add('off');
+    tone([220,196],.2,'triangle');
+    $('msg').textContent='حاول مرة أخرى 💪';speak('حاول مرة أخرى');
+    setTimeout(()=>btn.classList.remove('shake'),400);
+    if(LV===2&&wrong===1||LV===3&&wrong===1){drawGroups(true);}
+    if(wrong>=2){const c=[...document.querySelectorAll('.ch')].find(b=>+b.dataset.n===ANS);c&&c.classList.add('hint');$('msg').textContent='اضغط على الإجابة المضيئة 👇';}
+  }
+}
+function confetti(){const e=['🎉','⭐','🎈','✨','🌟'];for(let i=0;i<24;i++){const s=document.createElement('div');s.className='conf';s.textContent=e[i%e.length];s.style.left=rnd(0,95)+'vw';s.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3200);}}
+function end(){show('s-end');$('endstars').textContent='⭐'.repeat(score);tone([523,659,784,659,784,1047],.16);confetti();speak('أحسنت يا بطل');}
+</script></body></html>
